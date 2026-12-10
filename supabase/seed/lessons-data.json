@@ -1,0 +1,341 @@
+[
+  {
+    "slug": "postgres-rls-mvcc",
+    "title": "How Postgres Row-Level Security & MVCC Actually Work",
+    "description": "See why readers never block writers via xmin/xmax tuple snapshots, and how Postgres rewrites queries with RLS predicates and WITH CHECK guards.",
+    "mode": "slides",
+    "tags": ["postgres", "supabase", "rls", "mvcc", "databases", "security"],
+    "likes_count": 42,
+    "saves_count": 19,
+    "deck_json": {
+      "version": 1,
+      "title": "How Postgres Row-Level Security & MVCC Actually Work",
+      "mode": "slides",
+      "duration_ms": 68000,
+      "cues": [
+        { "at_ms": 0, "type": "slide", "target": "0" },
+        { "at_ms": 9000, "type": "slide", "target": "1" },
+        { "at_ms": 14500, "type": "set_value", "target": "Reader Snapshot XID", "value": 102 },
+        { "at_ms": 21000, "type": "set_value", "target": "Writer Tx 103 State", "value": "Committed" },
+        { "at_ms": 26500, "type": "set_value", "target": "Reader Snapshot XID", "value": 104 },
+        { "at_ms": 33000, "type": "slide", "target": "2" },
+        { "at_ms": 38500, "type": "set_value", "target": "Active SELECT Policy", "value": "Owner Only: auth.uid() = author_id" },
+        { "at_ms": 44500, "type": "set_value", "target": "Session Identity", "value": "admin (is_admin=true)" },
+        { "at_ms": 48000, "type": "set_value", "target": "Active SELECT Policy", "value": "Owner or Admin" },
+        { "at_ms": 53000, "type": "slide", "target": "3" },
+        { "at_ms": 57500, "type": "set_value", "target": "Enforce WITH CHECK (lock is_verified & is_admin)", "value": true },
+        { "at_ms": 62500, "type": "slide", "target": "4" }
+      ],
+      "captions": [
+        { "start_ms": 0, "end_ms": 4400, "text": "When User A updates a row, Postgres does not overwrite bytes in place." },
+        { "start_ms": 4400, "end_ms": 9000, "text": "It appends a second tuple version and stamps xmin and xmax headers." },
+        { "start_ms": 9000, "end_ms": 14500, "text": "Look at snapshot 102 here while transaction 103 is still in progress." },
+        { "start_ms": 14500, "end_ms": 21000, "text": "Reader 102 reads the lower layer immediately with zero lock wait." },
+        { "start_ms": 21000, "end_ms": 26500, "text": "Once transaction 103 commits, reader 102 still sees version one." },
+        { "start_ms": 26500, "end_ms": 33000, "text": "Advance the snapshot past 103 and visibility jumps cleanly to version two." },
+        { "start_ms": 33000, "end_ms": 38500, "text": "Next, Row-Level Security appends your policy predicate inside the query planner." },
+        { "start_ms": 38500, "end_ms": 44500, "text": "Under owner-only filtering, Alice sees only her two rows from storage." },
+        { "start_ms": 44500, "end_ms": 53000, "text": "Switch to an admin session under Owner or Admin and all four pass." },
+        { "start_ms": 53000, "end_ms": 57500, "text": "For updates, USING checks the old row while WITH CHECK guards the new row." },
+        { "start_ms": 57500, "end_ms": 62500, "text": "Without WITH CHECK, a client update could flip is_admin straight to true." },
+        { "start_ms": 62500, "end_ms": 68000, "text": "Read the PostgreSQL MVCC chapter and Stonebraker 1986 linked on this final slide." }
+      ],
+      "socratic_questions": [
+        {
+          "id": "rls-q1",
+          "round": 1,
+          "prompt": "User A updates row 42 inside an open transaction while User B runs SELECT on row 42. What happens to User B?",
+          "kind": "choice",
+          "options": [
+            "User B blocks until User A commits or rolls back",
+            "User B immediately reads the previous committed tuple version",
+            "User B reads User A's uncommitted dirty write",
+            "Postgres aborts User B with a serialization error"
+          ],
+          "hint": "Think about what the 'Multi-Version' in MVCC means for physical heap tuples."
+        },
+        {
+          "id": "rls-q2",
+          "round": 1,
+          "prompt": "If you enable RLS on a table in Postgres and create zero policies, who can SELECT rows via the authenticated role?",
+          "kind": "choice",
+          "options": [
+            "All authenticated users",
+            "Only the row owner",
+            "Nobody — Postgres defaults to deny-all",
+            "Only users with an active JWT"
+          ],
+          "hint": "RLS fails closed whenever no permissive policy matches."
+        },
+        {
+          "id": "rls-q3",
+          "round": 2,
+          "prompt": "Why does an UPDATE policy on `profiles` using only `USING (auth.uid() = id)` still allow a user to self-verify?",
+          "kind": "short_text",
+          "hint": "Consider which columns the client can supply in the SET clause if WITH CHECK does not constrain them."
+        }
+      ],
+      "primary_sources": [
+        {
+          "title": "PostgreSQL 17 Documentation — Concurrency Control (MVCC)",
+          "author_or_org": "PostgreSQL Global Development Group",
+          "url": "https://www.postgresql.org/docs/current/mvcc.html",
+          "note": "Chapter 13 details snapshot isolation and xmin/xmax tuple visibility rules."
+        },
+        {
+          "title": "PostgreSQL 17 Documentation — Row Security Policies",
+          "author_or_org": "PostgreSQL Global Development Group",
+          "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
+          "note": "Section 5.9 covers USING vs. WITH CHECK semantics and default-deny behavior."
+        },
+        {
+          "title": "The Design of Postgres",
+          "author_or_org": "Michael Stonebraker & Lawrence A. Rowe (1986)",
+          "url": "https://dl.acm.org/doi/10.1145/16894.16888",
+          "note": "Foundational SIGMOD paper introducing Postgres storage and rule architecture."
+        },
+        {
+          "title": "Supabase Row Level Security Guide",
+          "author_or_org": "Supabase",
+          "url": "https://supabase.com/docs/guides/database/postgres/row-level-security",
+          "note": "Production patterns for auth.uid() caching, indexing, and helper functions."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "attention-sqrt-dk",
+    "title": "Why Attention Divides by sqrt(d_k) — And What Breaks Without It",
+    "description": "Watch dot-product variance explode with key dimension d_k, driving Softmax into one-hot saturation and crushing backpropagation gradients toward zero.",
+    "mode": "slides",
+    "tags": ["transformers", "attention", "deep-learning", "math", "ml"],
+    "likes_count": 58,
+    "saves_count": 31,
+    "deck_json": {
+      "version": 1,
+      "title": "Why Attention Divides by sqrt(d_k) — And What Breaks Without It",
+      "mode": "slides",
+      "duration_ms": 64000,
+      "cues": [
+        { "at_ms": 0, "type": "slide", "target": "0" },
+        { "at_ms": 11000, "type": "slide", "target": "1" },
+        { "at_ms": 16500, "type": "set_value", "target": "Key Dimension d_k", "value": 64 },
+        { "at_ms": 23000, "type": "set_value", "target": "Apply 1 / sqrt(d_k) Scaling", "value": false },
+        { "at_ms": 30000, "type": "set_value", "target": "Key Dimension d_k", "value": 512 },
+        { "at_ms": 38000, "type": "set_value", "target": "Apply 1 / sqrt(d_k) Scaling", "value": true },
+        { "at_ms": 46000, "type": "slide", "target": "2" },
+        { "at_ms": 57000, "type": "slide", "target": "3" }
+      ],
+      "captions": [
+        { "start_ms": 0, "end_ms": 5200, "text": "Take two unit-variance random vectors q and k of length d_k." },
+        { "start_ms": 5200, "end_ms": 11000, "text": "Summing d_k independent products gives variance equal to d_k itself." },
+        { "start_ms": 11000, "end_ms": 16500, "text": "At d_k equal to 64 with scaling on, attention weights stay balanced." },
+        { "start_ms": 16500, "end_ms": 23000, "text": "Now turn off the 1 over sqrt(d_k) divisor and watch the logits widen." },
+        { "start_ms": 23000, "end_ms": 30000, "text": "One token grabs nearly all probability mass while every other weight vanishes." },
+        { "start_ms": 30000, "end_ms": 38000, "text": "Slide d_k up to 512 and the peak Softmax gradient collapses toward zero." },
+        { "start_ms": 38000, "end_ms": 46000, "text": "Restore the sqrt(d_k) divisor and variance snaps cleanly back to one." },
+        { "start_ms": 46000, "end_ms": 57000, "text": "Compare the flat green line against the plunging unscaled gradient curve across dimension." },
+        { "start_ms": 57000, "end_ms": 64000, "text": "For the original derivation, start with Vaswani Section 3.2.1 linked on this final slide." }
+      ],
+      "socratic_questions": [
+        {
+          "id": "attn-q1",
+          "round": 1,
+          "prompt": "Suppose every coordinate of q and k is drawn independently from N(0, 1). If you quadruple d_k from 64 to 256, what happens to Var(q · k)?",
+          "kind": "choice",
+          "options": [
+            "It stays constant at 1",
+            "It doubles (multiplies by 2)",
+            "It quadruples (multiplies by 4)",
+            "It grows by 16x"
+          ],
+          "hint": "Variances of independent random variables add linearly across the sum."
+        },
+        {
+          "id": "attn-q2",
+          "round": 1,
+          "prompt": "When Softmax outputs become nearly one-hot [0.9999, 0.0001, ...], what happens to the gradient ∂p/∂z during backpropagation?",
+          "kind": "choice",
+          "options": [
+            "It explodes to infinity",
+            "It collapses close to zero because p(1 - p) approaches 0",
+            "It stays constant at 0.25",
+            "It flips sign on every layer"
+          ],
+          "hint": "Check the diagonal term of the Softmax Jacobian: p_i * (1 - p_i)."
+        },
+        {
+          "id": "attn-q3",
+          "round": 2,
+          "prompt": "Why do we divide by sqrt(d_k) instead of dividing by d_k?",
+          "kind": "short_text",
+          "hint": "Remember Var(c * X) = c^2 * Var(X)."
+        }
+      ],
+      "primary_sources": [
+        {
+          "title": "Attention Is All You Need",
+          "author_or_org": "Ashish Vaswani et al. (2017)",
+          "url": "https://arxiv.org/abs/1706.03762",
+          "note": "Section 3.2.1 and Footnote 4 derive the 1/sqrt(d_k) variance normalization."
+        },
+        {
+          "title": "PyTorch scaled_dot_product_attention Documentation",
+          "author_or_org": "PyTorch Core Team",
+          "url": "https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html",
+          "note": "Reference implementation with optional custom scale factor and FlashAttention dispatch."
+        },
+        {
+          "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+          "author_or_org": "Bahdanau, Cho & Bengio (2015)",
+          "url": "https://arxiv.org/abs/1409.0473",
+          "note": "Introduced additive attention, contrasting with Vaswani's scaled dot-product formulation."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "gimbal-lock-quaternions",
+    "title": "Gimbal Lock vs. Quaternions in 3D Space",
+    "description": "Drag a 3D isometric Euler gimbal rig to 90 degrees of Pitch to watch Yaw and Roll collapse onto one axis, then inspect singularity-free Quaternion SLERP.",
+    "mode": "app",
+    "tags": ["3d-graphics", "quaternions", "robotics", "linear-algebra", "geometry"],
+    "likes_count": 37,
+    "saves_count": 24,
+    "deck_json": {
+      "version": 1,
+      "title": "Gimbal Lock vs. Quaternions in 3D Space",
+      "mode": "app",
+      "duration_ms": 62000,
+      "cues": [
+        { "at_ms": 0, "type": "slide", "target": "0" },
+        { "at_ms": 8000, "type": "set_value", "target": "Pitch (Y deg)", "value": 20 },
+        { "at_ms": 16000, "type": "set_value", "target": "Pitch (Y deg)", "value": 90 },
+        { "at_ms": 24000, "type": "set_value", "target": "Yaw (Z deg)", "value": 75 },
+        { "at_ms": 31000, "type": "set_value", "target": "Roll (X deg)", "value": -45 },
+        { "at_ms": 38500, "type": "set_value", "target": "Rotation Engine", "value": "Quaternion SLERP" },
+        { "at_ms": 46000, "type": "set_value", "target": "SLERP Interpolation t", "value": 0.75 },
+        { "at_ms": 55000, "type": "highlight", "target": "cell_4" }
+      ],
+      "captions": [
+        { "start_ms": 0, "end_ms": 7500, "text": "Three nested Euler gimbals rotate in a fixed parent-to-child hierarchy." },
+        { "start_ms": 7500, "end_ms": 16000, "text": "At 20 degrees of pitch, all three rings stay cleanly separated." },
+        { "start_ms": 16000, "end_ms": 24000, "text": "Push pitch to 90 degrees and the inner roll ring snaps onto the outer yaw ring." },
+        { "start_ms": 24000, "end_ms": 31000, "text": "Move the yaw slider now and notice the craft spins about the vertical axis." },
+        { "start_ms": 31000, "end_ms": 38500, "text": "Move the roll slider and it rotates around the exact same vertical axis." },
+        { "start_ms": 38500, "end_ms": 46000, "text": "Unit quaternions live on the 3-sphere S3, eliminating coordinate poles completely." },
+        { "start_ms": 46000, "end_ms": 55000, "text": "SLERP traces a constant-speed geodesic arc instead of wobbling through Euler angles." },
+        { "start_ms": 55000, "end_ms": 62000, "text": "Check Hamilton 1843 and Shoemake 1985 linked below for the full S3 derivation." }
+      ],
+      "socratic_questions": [
+        {
+          "id": "gimbal-q1",
+          "round": 1,
+          "prompt": "With independent sliders for Yaw, Pitch, and Roll, can changing Yaw and changing Roll ever produce the exact same physical rotation?",
+          "kind": "choice",
+          "options": [
+            "Never — three independent axes always span 3D rotations",
+            "Yes — when the middle Pitch rotation reaches ±90°",
+            "Only when all three angles equal 0°",
+            "Only if floating-point rounding overflows"
+          ],
+          "hint": "Remember that the outer ring carries the middle ring, which carries the inner ring."
+        },
+        {
+          "id": "gimbal-q2",
+          "round": 1,
+          "prompt": "Why does representing 3D rotations with 4-component unit quaternions (||q|| = 1) avoid gimbal lock?",
+          "kind": "short_text",
+          "hint": "Compare sequential axis rotations with a single axis-angle rotation (cos(θ/2), u·sin(θ/2))."
+        }
+      ],
+      "primary_sources": [
+        {
+          "title": "On Quaternions; or on a New System of Imaginaries in Algebra",
+          "author_or_org": "William Rowan Hamilton (1843)",
+          "url": "https://www.maths.tcd.ie/pub/HistMath/People/Hamilton/OnQuat/",
+          "note": "Original formulation of the non-commutative quaternion algebra i² = j² = k² = ijk = -1."
+        },
+        {
+          "title": "Animating Rotation with Quaternion Curves",
+          "author_or_org": "Ken Shoemake (1985)",
+          "url": "https://dl.acm.org/doi/10.1145/325165.325242",
+          "note": "SIGGRAPH paper introducing Spherical Linear Interpolation (SLERP) to computer graphics."
+        },
+        {
+          "title": "Apollo 11 Flight Journal — Gimbal Lock & the IMU",
+          "author_or_org": "NASA History Division",
+          "url": "https://history.nasa.gov/afj/ap11fj/",
+          "note": "Real spacecraft flight transcript documenting the 3-gimbal inertial platform limit."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "pid-controllers",
+    "title": "PID Controllers: Taming Overshoot & Ringing",
+    "description": "Tune Proportional, Integral, and Derivative gains live on a quadcopter vertical dynamics loop to kill ringing and eliminate steady-state wind droop.",
+    "mode": "app",
+    "tags": ["control-theory", "pid", "robotics", "physics", "differential-equations"],
+    "likes_count": 34,
+    "saves_count": 21,
+    "deck_json": {
+      "version": 1,
+      "title": "PID Controllers: Taming Overshoot & Ringing",
+      "mode": "app",
+      "duration_ms": 60000,
+      "cues": [
+        { "at_ms": 0, "type": "slide", "target": "0" },
+        { "at_ms": 9500, "type": "set_value", "target": "Proportional Kp", "value": 9.0 },
+        { "at_ms": 19500, "type": "set_value", "target": "Derivative Kd", "value": 3.2 },
+        { "at_ms": 31000, "type": "set_value", "target": "Steady Downward Wind Load", "value": true },
+        { "at_ms": 40500, "type": "set_value", "target": "Integral Ki", "value": 2.4 },
+        { "at_ms": 53000, "type": "highlight", "target": "cell_4" }
+      ],
+      "captions": [
+        { "start_ms": 0, "end_ms": 9500, "text": "Proportional control acts like a spring pulling the quadcopter toward one meter." },
+        { "start_ms": 9500, "end_ms": 19500, "text": "Raise Kp to 9 with zero damping and momentum swings past the target repeatedly." },
+        { "start_ms": 19500, "end_ms": 31000, "text": "Add Derivative gain Kd at 3.2 to oppose velocity and calm the ringing." },
+        { "start_ms": 31000, "end_ms": 40500, "text": "Notice the quadcopter still hovers below target because constant wind balances proportional lift." },
+        { "start_ms": 40500, "end_ms": 53000, "text": "Turn up Integral gain Ki to 2.4 and accumulated error lifts altitude straight to one meter." },
+        { "start_ms": 53000, "end_ms": 60000, "text": "See Minorsky 1922 and Åström and Murray Chapter 11 linked below for stability proofs." }
+      ],
+      "socratic_questions": [
+        {
+          "id": "pid-q1",
+          "round": 1,
+          "prompt": "If proportional thrust always pushes toward the target altitude, why does raising Kp alone cause the quadcopter to overshoot and oscillate?",
+          "kind": "choice",
+          "options": [
+            "Proportional force reverses direction before reaching the target",
+            "The quadcopter reaches the target with nonzero upward velocity and inertia carries it past",
+            "Gravity turns off above the setpoint",
+            "The sensor adds random delay proportional to Kp"
+          ],
+          "hint": "When error hits zero at the target, what is the drone's vertical speed?"
+        },
+        {
+          "id": "pid-q2",
+          "round": 1,
+          "prompt": "Under a constant downward wind with Kp > 0 and Ki = 0, why can a PD controller never reach zero steady-state altitude error?",
+          "kind": "short_text",
+          "hint": "At hover (v = 0, a = 0), where does the upward thrust to balance the wind come from if error = 0?"
+        }
+      ],
+      "primary_sources": [
+        {
+          "title": "Directional Stability of Automatically Steered Bodies",
+          "author_or_org": "Nicolas Minorsky (1922)",
+          "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1559-3584.1922.tb04958.x",
+          "note": "First formal mathematical formulation of three-term PID control from ship helmsmen."
+        },
+        {
+          "title": "Feedback Systems: An Introduction for Scientists and Engineers",
+          "author_or_org": "Karl Johan Åström & Richard M. Murray (2021)",
+          "url": "https://www.cds.caltech.edu/~murray/amwiki/index.php/Main_Page",
+          "note": "Chapter 11 analyzes PID tuning, integrator windup, and derivative filtering."
+        }
+      ]
+    }
+  }
+]
