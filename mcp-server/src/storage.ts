@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type {
   AppConfig,
   AuthState,
@@ -15,11 +16,45 @@ import type {
   WasmUploadFile,
 } from "./types.js";
 
+function readEnvFallback(): Record<string, string> {
+  const candidates = [
+    process.env.MARIMOWIZ_ENV_FILE,
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".env.local"),
+    path.resolve(process.cwd(), ".env.local"),
+  ].filter(Boolean) as string[];
+
+  for (const filePath of candidates) {
+    try {
+      if (!fs.existsSync(filePath)) continue;
+      const out: Record<string, string> = {};
+      for (const raw of fs.readFileSync(filePath, "utf8").split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line || line.startsWith("#")) continue;
+        const eq = line.indexOf("=");
+        if (eq === -1) continue;
+        const k = line.slice(0, eq).trim();
+        let v = line.slice(eq + 1).trim();
+        if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+          v = v.slice(1, -1);
+        }
+        if (v) out[k] = v;
+      }
+      return out;
+    } catch {
+      // ignore unreadable env file
+    }
+  }
+  return {};
+}
+
 export const DEFAULT_HUB_URL =
   process.env.MARIMOWIZ_HUB_URL?.replace(/\/+$/, "") || "http://localhost:3000";
 export const DEFAULT_VOICE_ID =
-  process.env.ELEVENLABS_VOICE_ID || "JBFqnCBsd6RMkjVDRZzb";
-export const DEFAULT_MAX_CHARS_BUDGET = 25_000;
+  process.env.ELEVENLABS_VOICE_ID || "21m00Tcm4TlvDq8ikWAM";
+export const DEFAULT_MAX_CHARS_BUDGET =
+  Number(process.env.ELEVENLABS_MAX_CHARS_BUDGET) > 0
+    ? Math.floor(Number(process.env.ELEVENLABS_MAX_CHARS_BUDGET))
+    : 25_000;
 
 export function getMarimoWizHome(): string {
   const raw = process.env.MARIMOWIZ_HOME || path.join(os.homedir(), ".marimowiz");
@@ -169,15 +204,28 @@ export function getEffectiveHubUrl(): string {
 
 export function loadConfig(): AppConfig {
   const raw = readJsonIfExists<Partial<AppConfig>>(getConfigPath()) || {};
+  const dotenv = readEnvFallback();
+  const envBudget = Number(
+    process.env.ELEVENLABS_MAX_CHARS_BUDGET || dotenv.ELEVENLABS_MAX_CHARS_BUDGET
+  );
   return {
-    hub_url: (raw.hub_url || DEFAULT_HUB_URL).replace(/\/+$/, ""),
+    hub_url: (raw.hub_url || process.env.MARIMOWIZ_HUB_URL || dotenv.NEXT_PUBLIC_APP_URL || DEFAULT_HUB_URL).replace(/\/+$/, ""),
     elevenlabs_api_key:
-      raw.elevenlabs_api_key || process.env.ELEVENLABS_API_KEY || "",
-    voice_id: raw.voice_id || DEFAULT_VOICE_ID,
+      process.env.ELEVENLABS_API_KEY ||
+      dotenv.ELEVENLABS_API_KEY ||
+      raw.elevenlabs_api_key ||
+      "",
+    voice_id:
+      process.env.ELEVENLABS_VOICE_ID ||
+      dotenv.ELEVENLABS_VOICE_ID ||
+      raw.voice_id ||
+      DEFAULT_VOICE_ID,
     max_chars_budget:
       typeof raw.max_chars_budget === "number" && raw.max_chars_budget > 0
         ? Math.floor(raw.max_chars_budget)
-        : DEFAULT_MAX_CHARS_BUDGET,
+        : envBudget > 0
+          ? Math.floor(envBudget)
+          : DEFAULT_MAX_CHARS_BUDGET,
     chars_used:
       typeof raw.chars_used === "number" && raw.chars_used >= 0
         ? Math.floor(raw.chars_used)
