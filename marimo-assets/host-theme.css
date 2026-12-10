@@ -1,0 +1,379 @@
+/* MarimoWiz — Embedded Player Theme & Chrome Stripping
+ * Injected ONLY into embedded `marimo run` and `html-wasm` temp copies.
+ * NEVER imported or pasted inside user notebook.py cells.
+ * Vanilla `Open Marimo` (marimo edit) intentionally does NOT load this file.
+ */
+
+:root {
+  --sm-bg: #0b1117;
+  --sm-surface: #111a23;
+  --sm-surface-elevated: #16222e;
+  --sm-text: #edf4f7;
+  --sm-muted: #869eb0;
+  --sm-border: #1e2d3b;
+  --sm-accent: #34d399;
+  --sm-gold: #fbbf24;
+  --sm-indigo: #6366f1;
+  --sm-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sm-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+/* ==========================================================================
+   1. Base Surface & Half-Screen (480px–760px) Ergonomics
+   ========================================================================== */
+
+html,
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  background-color: var(--sm-bg) !important;
+  color: var(--sm-text) !important;
+  font-family: var(--sm-font-sans) !important;
+  overflow-x: hidden !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root,
+#App,
+.App,
+.marimo,
+[data-testid="marimo-app"],
+main {
+  background-color: var(--sm-bg) !important;
+  color: var(--sm-text) !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+/* Tight, half-screen-friendly vertical flow */
+#App main,
+.marimo-app-container,
+[data-testid="cells-container"],
+.cells-container {
+  padding: clamp(10px, 2.2vw, 20px) clamp(12px, 2.8vw, 24px) !important;
+  margin: 0 auto !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.marimo-cell,
+[data-cell-id],
+[data-testid="marimo-cell"] {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  border-radius: 8px;
+}
+
+/* Fluid media, charts, SVGs, canvases, and iframes */
+img,
+video,
+canvas,
+iframe,
+.vega-embed,
+.js-plotly-plot,
+.plotly,
+.matplotlib-figure {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+img,
+canvas,
+.matplotlib-figure svg,
+.vega-embed svg {
+  height: auto !important;
+}
+
+pre,
+code,
+.cm-editor,
+.cm-content {
+  font-family: var(--sm-font-mono) !important;
+}
+
+pre {
+  background-color: var(--sm-surface) !important;
+  color: var(--sm-text) !important;
+  border: 1px solid var(--sm-border) !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+  overflow-x: auto !important;
+  max-width: 100% !important;
+  font-size: 0.875rem !important;
+  line-height: 1.55 !important;
+}
+
+code:not(pre code) {
+  background-color: var(--sm-surface) !important;
+  color: var(--sm-accent) !important;
+  border: 1px solid var(--sm-border) !important;
+  border-radius: 4px !important;
+  padding: 0.1em 0.35em !important;
+  font-size: 0.875em !important;
+}
+
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border-color: var(--sm-border) !important;
+}
+
+hr {
+  border-color: var(--sm-border) !important;
+}
+
+a {
+  color: var(--sm-accent);
+}
+
+/* Form controls & Marimo UI widgets adopt host accent */
+input,
+select,
+textarea {
+  background-color: var(--sm-surface);
+  color: var(--sm-text);
+  border-color: var(--sm-border);
+  font-family: var(--sm-font-sans);
+}
+
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--sm-accent) !important;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--sm-accent) !important;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   2. Strip Marimo Chrome (Embedded Player ONLY)
+   ========================================================================== */
+
+/* Top header / app chrome */
+header.marimo-header,
+#App > header,
+[data-testid="marimo-header"],
+[data-testid="app-header"],
+[data-testid="header"],
+.app-header,
+#app-chrome-top {
+  display: none !important;
+}
+
+/* Footer status & attribution bars */
+footer,
+.marimo-footer,
+[data-testid="footer"],
+[data-testid="status-bar"],
+.status-bar,
+.built-with-marimo,
+[aria-label="Powered by marimo"],
+#app-chrome-bottom,
+a[href*="marimo.io"][target="_blank"] {
+  display: none !important;
+}
+
+/* Floating corner action buttons (run, settings, share, menu, mode toggle, chrome) */
+[data-testid="notebook-menu-dropdown"],
+[data-testid="app-config-button"],
+[data-testid="save-button"],
+[data-testid="run-button"],
+[data-testid="share-button"],
+[data-testid="help-button"],
+[data-testid="toggle-app-mode"],
+[data-testid="chrome-button"],
+[data-testid="marimo-controls"],
+[data-testid="island-controls"],
+[data-testid="command-palette-button"],
+[data-testid="present-button"],
+.top-right-controls,
+.floating-controls,
+.marimo-floating-controls,
+#App > div.fixed.top-2.right-2,
+#App > div.fixed.top-3.right-3,
+#App > div.fixed.top-4.right-4,
+#App > div.fixed.bottom-2.right-2,
+#App > div.fixed.bottom-3.right-3,
+#App > div.fixed.bottom-4.right-4,
+#App > div.fixed.bottom-2.left-2,
+#App > div.fixed.bottom-3.left-3 {
+  display: none !important;
+}
+
+/* Sidebars, developer drawer, & outline toggles */
+aside[data-testid="sidebar"],
+[data-testid="sidebar-toggle"],
+[data-testid="outline-toggle"],
+[data-testid="developer-panel"],
+.marimo-sidebar,
+.helper-panel {
+  display: none !important;
+}
+
+/* ==========================================================================
+   3. Reveal.js Slides Mode — Theme Integration & Minimal Hover Arrows
+   ========================================================================== */
+
+.reveal-viewport {
+  background-color: var(--sm-bg) !important;
+  color: var(--sm-text) !important;
+  font-family: var(--sm-font-sans) !important;
+}
+
+.reveal {
+  color: var(--sm-text) !important;
+  font-family: var(--sm-font-sans) !important;
+}
+
+.reveal h1,
+.reveal h2,
+.reveal h3,
+.reveal h4,
+.reveal h5,
+.reveal h6 {
+  color: var(--sm-text) !important;
+  font-family: var(--sm-font-sans) !important;
+  letter-spacing: -0.02em;
+}
+
+.reveal p,
+.reveal li {
+  color: var(--sm-text);
+}
+
+.reveal .muted,
+.reveal small,
+.reveal figcaption {
+  color: var(--sm-muted) !important;
+}
+
+.reveal .slides section {
+  padding: clamp(10px, 2vw, 20px) !important;
+  box-sizing: border-box !important;
+}
+
+/* Minimal, hover-only slide navigation arrows */
+.reveal .controls {
+  opacity: 0.08 !important;
+  transform: scale(0.75);
+  transform-origin: bottom right;
+  transition: opacity 180ms ease !important;
+  color: var(--sm-accent) !important;
+}
+
+.reveal:hover .controls,
+.reveal .controls:hover,
+.reveal .controls:focus-within {
+  opacity: 0.72 !important;
+}
+
+.reveal .controls button {
+  color: var(--sm-accent) !important;
+}
+
+/* Subtle progress hairline */
+.reveal .progress {
+  height: 2px !important;
+  background: color-mix(in srgb, var(--sm-border) 60%, transparent) !important;
+  color: var(--sm-accent) !important;
+}
+
+.reveal .progress span {
+  background: var(--sm-accent) !important;
+}
+
+.reveal .slide-number {
+  background-color: color-mix(in srgb, var(--sm-surface) 85%, transparent) !important;
+  color: var(--sm-muted) !important;
+  border: 1px solid var(--sm-border) !important;
+  border-radius: 6px !important;
+  font-family: var(--sm-font-mono) !important;
+  font-size: 11px !important;
+  padding: 2px 6px !important;
+}
+
+/* ==========================================================================
+   4. Director Choreography Visuals (.socratic-highlight & .socratic-cursor)
+   ========================================================================== */
+
+.socratic-highlight {
+  position: relative;
+  border-radius: 8px !important;
+  box-shadow:
+    0 0 0 2px var(--sm-accent, #34d399),
+    0 0 0 5px color-mix(in srgb, var(--sm-accent, #34d399) 22%, transparent),
+    0 8px 24px -6px color-mix(in srgb, var(--sm-accent, #34d399) 24%, transparent) !important;
+  transition: box-shadow 180ms ease, background-color 180ms ease !important;
+}
+
+.socratic-cursor {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: var(--sm-accent, #34d399);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sm-bg, #0b1117) 80%, transparent);
+  pointer-events: none;
+  z-index: 2147483647;
+  animation: socratic-cursor-dot 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.socratic-cursor::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid var(--sm-accent, #34d399);
+  animation: socratic-cursor-ripple 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes socratic-cursor-dot {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.95;
+  }
+  35% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes socratic-cursor-ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .socratic-highlight,
+  .reveal .controls {
+    transition: none !important;
+  }
+  .socratic-cursor,
+  .socratic-cursor::after {
+    animation-duration: 180ms !important;
+  }
+}

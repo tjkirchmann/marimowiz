@@ -1,0 +1,460 @@
+<!-- MarimoWiz — Director Bridge (<head> injection ONLY for embedded marimo run / html-wasm) -->
+<script>
+(function () {
+  if (window.__SOCRATIC_DIRECTOR_LOADED__) return;
+  window.__SOCRATIC_DIRECTOR_LOADED__ = true;
+
+  var SOURCE_CHILD = "socratic-director";
+  var SOURCE_PARENT = "socratic-player";
+  var HIGHLIGHT_CLASS = "socratic-highlight";
+
+  var lastThemeVars = null;
+  var lastState = null;
+
+  function postReady() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: SOURCE_CHILD, type: "ready" }, "*");
+      }
+    } catch (_err) {
+      // Ignore cross-origin frame errors when opened standalone
+    }
+  }
+
+  function applyTheme(vars) {
+    if (!vars || typeof vars !== "object") return;
+    lastThemeVars = vars;
+    var root = document.documentElement;
+    if (!root) return;
+    var keys = Object.keys(vars);
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var val = vars[key];
+      if (typeof val === "string" || typeof val === "number") {
+        root.style.setProperty(key, String(val));
+      }
+    }
+  }
+
+  function safeQuerySelector(root, selector) {
+    if (!root || typeof selector !== "string" || !selector.trim()) return null;
+    try {
+      return root.querySelector(selector);
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function safeQuerySelectorAll(root, selector) {
+    if (!root || typeof selector !== "string" || !selector.trim()) return [];
+    try {
+      return Array.prototype.slice.call(root.querySelectorAll(selector));
+    } catch (_err) {
+      return [];
+    }
+  }
+
+  function getCellElements() {
+    var selectors = [
+      "[data-cell-id]",
+      "[data-testid='marimo-cell']",
+      ".marimo-cell",
+      ".Cell",
+      ".reveal .slides section"
+    ];
+    for (var i = 0; i < selectors.length; i++) {
+      var found = safeQuerySelectorAll(document, selectors[i]);
+      if (found.length > 0) return found;
+    }
+    return [];
+  }
+
+  function applySlide(slideIndex) {
+    if (typeof slideIndex !== "number" || !isFinite(slideIndex)) return;
+    var idx = Math.max(0, Math.floor(slideIndex));
+
+    // Slides mode (Reveal.js)
+    if (window.Reveal && typeof window.Reveal.slide === "function") {
+      try {
+        window.Reveal.slide(idx, 0);
+        return;
+      } catch (_err) {
+        // Fall through to DOM scroll fallback
+      }
+    }
+
+    // App / Notebook mode fallback
+    var explicit = safeQuerySelector(document, '[data-slide-index="' + idx + '"]');
+    if (explicit && typeof explicit.scrollIntoView === "function") {
+      explicit.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    var cells = getCellElements();
+    if (cells[idx] && typeof cells[idx].scrollIntoView === "function") {
+      cells[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function resolveHighlightTarget(target) {
+    if (!target || target === "none") return null;
+
+    var clean = String(target).trim();
+    if (!clean || clean === "none") return null;
+
+    // 1. Direct data-cell-id attribute match
+    var escaped = clean.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    var byCellAttr = safeQuerySelector(document, '[data-cell-id="' + escaped + '"]');
+    if (byCellAttr) return byCellAttr;
+
+    // 2. Direct ID match (with or without leading #)
+    var bareId = clean.charAt(0) === "#" ? clean.slice(1) : clean;
+    var byId = document.getElementById(bareId);
+    if (byId) return byId;
+
+    // 3. CSS selector match
+    var bySelector = safeQuerySelector(document, clean);
+    if (bySelector) return bySelector;
+
+    // 4. Nth cell index (cell_0, cell-1, cell2, or pure integer)
+    var cellMatch = /^(?:cell[_-]?)?(\d+)$/i.exec(clean);
+    if (cellMatch) {
+      var idx = parseInt(cellMatch[1], 10);
+      var cells = getCellElements();
+      if (cells[idx]) return cells[idx];
+    }
+
+    // 5. Custom data-socratic-id attribute
+    var bySocraticId = safeQuerySelector(document, '[data-socratic-id="' + escaped + '"]');
+    if (bySocraticId) return bySocraticId;
+
+    return null;
+  }
+
+  function applyHighlight(target) {
+    var prev = safeQuerySelectorAll(document, "." + HIGHLIGHT_CLASS);
+    for (var i = 0; i < prev.length; i++) {
+      prev[i].classList.remove(HIGHLIGHT_CLASS);
+    }
+
+    var el = resolveHighlightTarget(target);
+    if (!el) return;
+
+    el.classList.add(HIGHLIGHT_CLASS);
+    if (typeof el.scrollIntoView === "function") {
+      try {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (_err) {
+        el.scrollIntoView();
+      }
+    }
+  }
+
+  function unwrapControl(el) {
+    if (!el) return null;
+    var tag = el.tagName ? el.tagName.toUpperCase() : "";
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return el;
+
+    // Check light DOM children first
+    var inner = safeQuerySelector(el, "input, select, textarea");
+    if (inner) return inner;
+
+    // Check open shadow DOM (Marimo custom elements)
+    if (el.shadowRoot) {
+      var shadowInner = safeQuerySelector(el.shadowRoot, "input, select, textarea");
+      if (shadowInner) return shadowInner;
+    }
+
+    return el;
+  }
+
+  function normalizeText(str) {
+    return String(str || "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  function findControlByLabel(labelText) {
+    var needle = normalizeText(labelText);
+    if (!needle) return null;
+
+    // 1. Check <label> elements
+    var labels = safeQuerySelectorAll(document, "label");
+    for (var i = 0; i < labels.length; i++) {
+      var lbl = labels[i];
+      var txt = normalizeText(lbl.textContent);
+      if (txt === needle || txt.indexOf(needle) !== -1) {
+        if (lbl.htmlFor) {
+          var byFor = document.getElementById(lbl.htmlFor);
+          if (byFor) return unwrapControl(byFor);
+        }
+        var nested = safeQuerySelector(lbl, "input, select, textarea, [role='slider']");
+        if (nested) return unwrapControl(nested);
+        if (lbl.parentElement) {
+          var sibling = safeQuerySelector(lbl.parentElement, "input, select, textarea, [role='slider']");
+          if (sibling) return unwrapControl(sibling);
+        }
+      }
+    }
+
+    // 2. Check controls with aria-label, name, placeholder, or title
+    var controls = safeQuerySelectorAll(
+      document,
+      "input, select, textarea, [role='slider'], marimo-slider, marimo-dropdown, marimo-number, marimo-text"
+    );
+    for (var j = 0; j < controls.length; j++) {
+      var ctrl = controls[j];
+      var candidates = [
+        ctrl.getAttribute("aria-label"),
+        ctrl.getAttribute("name"),
+        ctrl.getAttribute("placeholder"),
+        ctrl.getAttribute("title"),
+        ctrl.id
+      ];
+      for (var c = 0; c < candidates.length; c++) {
+        var cand = normalizeText(candidates[c]);
+        if (cand && (cand === needle || cand.indexOf(needle) !== -1)) {
+          return unwrapControl(ctrl);
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function resolveWidgetControl(selectorOrLabel) {
+    if (!selectorOrLabel) return null;
+    var key = String(selectorOrLabel).trim();
+    if (!key) return null;
+
+    var bySelector = safeQuerySelector(document, key);
+    if (bySelector) return unwrapControl(bySelector);
+
+    var bareId = key.charAt(0) === "#" ? key.slice(1) : key;
+    var byId = document.getElementById(bareId);
+    if (byId) return unwrapControl(byId);
+
+    return findControlByLabel(key);
+  }
+
+  function setNativeControlValue(el, rawValue) {
+    if (!el) return;
+    var tag = el.tagName ? el.tagName.toUpperCase() : "";
+
+    if (tag === "INPUT") {
+      var type = (el.type || "").toLowerCase();
+      if (type === "checkbox" || type === "radio") {
+        var nextChecked = Boolean(rawValue);
+        if (el.checked === nextChecked) return;
+        var checkedDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "checked");
+        if (checkedDesc && checkedDesc.set) {
+          checkedDesc.set.call(el, nextChecked);
+        } else {
+          el.checked = nextChecked;
+        }
+        el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+        return;
+      }
+
+      var strVal = String(rawValue);
+      if (String(el.value) === strVal) return;
+      var inputDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      if (inputDesc && inputDesc.set) {
+        inputDesc.set.call(el, strVal);
+      } else {
+        el.value = strVal;
+      }
+      el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      return;
+    }
+
+    if (tag === "SELECT") {
+      var selectVal = String(rawValue);
+      if (String(el.value) === selectVal) return;
+      var selectDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+      if (selectDesc && selectDesc.set) {
+        selectDesc.set.call(el, selectVal);
+      } else {
+        el.value = selectVal;
+      }
+      el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      return;
+    }
+
+    if (tag === "TEXTAREA") {
+      var textVal = String(rawValue);
+      if (String(el.value) === textVal) return;
+      var textDesc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+      if (textDesc && textDesc.set) {
+        textDesc.set.call(el, textVal);
+      } else {
+        el.value = textVal;
+      }
+      el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      return;
+    }
+
+    // Fallback for Marimo custom elements / ARIA sliders
+    if ("value" in el && String(el.value) !== String(rawValue)) {
+      el.value = rawValue;
+      el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    }
+  }
+
+  function applyWidgets(widgets) {
+    if (!widgets || typeof widgets !== "object") return;
+    var keys = Object.keys(widgets);
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var el = resolveWidgetControl(key);
+      if (el) {
+        setNativeControlValue(el, widgets[key]);
+      }
+    }
+  }
+
+  function resolveClickTarget(target) {
+    if (!target) return null;
+    var key = String(target).trim();
+    if (!key) return null;
+
+    var bySelector = safeQuerySelector(document, key);
+    if (bySelector) return bySelector;
+
+    var bareId = key.charAt(0) === "#" ? key.slice(1) : key;
+    var byId = document.getElementById(bareId);
+    if (byId) return byId;
+
+    var needle = normalizeText(key);
+    var clickables = safeQuerySelectorAll(
+      document,
+      "button, [role='button'], [role='tab'], a, summary, input[type='button'], input[type='submit']"
+    );
+
+    // Exact text or aria-label match first
+    for (var i = 0; i < clickables.length; i++) {
+      var el = clickables[i];
+      if (
+        normalizeText(el.textContent) === needle ||
+        normalizeText(el.getAttribute("aria-label")) === needle
+      ) {
+        return el;
+      }
+    }
+
+    // Partial match fallback
+    for (var j = 0; j < clickables.length; j++) {
+      var el2 = clickables[j];
+      if (
+        normalizeText(el2.textContent).indexOf(needle) !== -1 ||
+        normalizeText(el2.getAttribute("aria-label")).indexOf(needle) !== -1
+      ) {
+        return el2;
+      }
+    }
+
+    return null;
+  }
+
+  function triggerPulseClick(target) {
+    var el = resolveClickTarget(target);
+    if (!el) return;
+
+    try {
+      var rect = el.getBoundingClientRect();
+      if (rect && (rect.width > 0 || rect.height > 0)) {
+        var dot = document.createElement("div");
+        dot.className = "socratic-cursor";
+        dot.style.left = rect.left + rect.width / 2 + "px";
+        dot.style.top = rect.top + rect.height / 2 + "px";
+        document.body.appendChild(dot);
+        window.setTimeout(function () {
+          if (dot.parentNode) dot.parentNode.removeChild(dot);
+        }, 700);
+      }
+    } catch (_err) {
+      // Non-fatal visual ripple error
+    }
+
+    if (typeof el.click === "function") {
+      el.click();
+    }
+  }
+
+  function applyState(state, allowPulseClick) {
+    if (!state || typeof state !== "object") return;
+    lastState = {
+      slide: state.slide,
+      highlight: state.highlight,
+      widgets: state.widgets
+    };
+
+    if (typeof state.slide === "number") {
+      applySlide(state.slide);
+    }
+    if ("highlight" in state) {
+      applyHighlight(state.highlight);
+    }
+    if (state.widgets && typeof state.widgets === "object") {
+      applyWidgets(state.widgets);
+    }
+    if (allowPulseClick && typeof state.pulseClick === "string" && state.pulseClick.trim()) {
+      triggerPulseClick(state.pulseClick);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    var data = event && event.data;
+    if (
+      !data ||
+      typeof data !== "object" ||
+      (data.source !== SOURCE_PARENT && data.source !== "marimowiz-player")
+    ) {
+      return;
+    }
+
+    if (data.type === "theme") {
+      applyTheme(data.vars);
+    } else if (data.type === "applyState") {
+      applyState(data, true);
+    }
+  });
+
+  // Announce readiness at mount, DOMContentLoaded, load, and when Marimo/Reveal hydrates (WASM)
+  postReady();
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      postReady();
+      if (lastThemeVars) applyTheme(lastThemeVars);
+      if (lastState) applyState(lastState, false);
+    });
+  }
+
+  window.addEventListener("load", function () {
+    postReady();
+    if (lastThemeVars) applyTheme(lastThemeVars);
+    if (lastState) applyState(lastState, false);
+  });
+
+  // Watch briefly for async Pyodide/WASM hydration so initial state applies once cells appear
+  var hydratedAnnounced = false;
+  var hydrationTimer = window.setInterval(function () {
+    var readyNow = Boolean(window.Reveal) || getCellElements().length > 0;
+    if (readyNow && !hydratedAnnounced) {
+      hydratedAnnounced = true;
+      postReady();
+      if (lastThemeVars) applyTheme(lastThemeVars);
+      if (lastState) applyState(lastState, false);
+      window.clearInterval(hydrationTimer);
+    }
+  }, 400);
+
+  window.setTimeout(function () {
+    window.clearInterval(hydrationTimer);
+  }, 30000);
+})();
+</script>
