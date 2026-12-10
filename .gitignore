@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js / Vite builds
+.next/
+out/
+dist/
+build/
+.turbo/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Worktrees & local caches
+.worktrees/
+.DS_Store
+*.log
+__pycache__/
+.venv/
