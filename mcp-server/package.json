@@ -1,0 +1,26 @@
+{
+  "name": "@marimowiz/mcp-server",
+  "version": "0.1.0",
+  "description": "MarimoWiz local MCP server with blocking Socratic loop, ElevenLabs alignment compiler, Marimo director runner, and dual-transport companion UI",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "marimowiz-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "build:ui": "npm --prefix ui run build",
+    "build:all": "npm run build:ui && npm run build",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}
