@@ -43,13 +43,16 @@ export async function POST(request: NextRequest) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
+      const fnHeaders: Record<string, string> = {
+        "Content-Type": "application/json",
+        apikey: pubCfg.anonKey,
+      };
+      if (!pubCfg.anonKey.startsWith("sb_")) {
+        fnHeaders.Authorization = `Bearer ${pubCfg.anonKey}`;
+      }
       const res = await fetch(`${pubCfg.url}/functions/v1/learn-search`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${pubCfg.anonKey}`,
-          apikey: pubCfg.anonKey,
-        },
+        headers: fnHeaders,
         body: JSON.stringify({
           query,
           match_count: matchCount,

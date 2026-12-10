@@ -2,17 +2,29 @@
 node_modules/
 .pnpm-store/
 
-# Next.js / Vite builds
+# Next.js / Vite / TS builds
 .next/
 out/
 dist/
 build/
 .turbo/
+*.tsbuildinfo
 
-# Environment & secrets
+# Environment & secrets (allow *.example templates only)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.*.example
+web/.env*
+!web/.env.local.example
+
+# Local agent / CLI configs & private session data
+.codex/config.toml
+*.local.json
+auth.json
+supabase/.temp/
+*.pem
+*.key
 
 # Worktrees & local caches
 .worktrees/

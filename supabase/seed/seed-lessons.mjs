@@ -33,10 +33,12 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   process.exit(1);
 }
 
-const defaultHeaders = {
-  apikey: SERVICE_ROLE_KEY,
-  Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-};
+const defaultHeaders = SERVICE_ROLE_KEY.startsWith("sb_")
+  ? { apikey: SERVICE_ROLE_KEY }
+  : {
+      apikey: SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
+    };
 
 async function apiJson(path, options = {}) {
   const res = await fetch(`${SUPABASE_URL}${path}`, {

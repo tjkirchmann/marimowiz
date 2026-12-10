@@ -242,12 +242,16 @@ export async function POST(request: NextRequest) {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
+    const embedHeaders: Record<string, string> = {
+      "Content-Type": "application/json",
+      apikey: adminCfg.serviceRoleKey,
+    };
+    if (!adminCfg.serviceRoleKey.startsWith("sb_")) {
+      embedHeaders.Authorization = `Bearer ${adminCfg.serviceRoleKey}`;
+    }
     await fetch(`${adminCfg.url}/functions/v1/embed-lesson`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${adminCfg.serviceRoleKey}`,
-      },
+      headers: embedHeaders,
       body: JSON.stringify({ lesson_id: upserted.id }),
       signal: controller.signal,
     });
