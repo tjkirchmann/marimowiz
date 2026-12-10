@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --mw-pond-deep: #050a0f;
+  --mw-pond-mid: #08131b;
+  --mw-sheet: #0b1117;
+  --mw-card: #111a23;
+  --mw-border: #1e2d3b;
+  --mw-border-hover: rgba(45, 212, 191, 0.4);
+  --mw-text: #edf4f7;
+  --mw-muted: #869eb0;
+  --mw-emerald: #34d399;
+  --mw-gold: #fbbf24;
+  --mw-indigo: #6366f1;
+}
+
+html,
+body {
+  background-color: var(--mw-pond-deep);
+  color: var(--mw-text);
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  border-color: var(--mw-border);
+}
+
+/* Crisp custom scrollbars for IDE feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #081018;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e2d3b;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2b4154;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
