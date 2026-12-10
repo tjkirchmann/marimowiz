@@ -43,10 +43,10 @@ export function CopyButton({
 
   const styles =
     variant === "gold"
-      ? "border-[#fbbf24]/50 bg-[#fbbf24]/15 text-[#fde68a] hover:bg-[#fbbf24]/25 hover:border-[#fbbf24]"
+      ? "border-[#fbbf24] bg-[#fbbf24] text-[#050a0f] font-semibold hover:bg-[#fcd34d]"
       : variant === "ghost"
         ? "border-[#1e2d3b] bg-[#0b1117] text-[#edf4f7] hover:border-[#34d399]/60 hover:bg-[#14202b]"
-        : "border-[#34d399]/45 bg-[#34d399]/12 text-[#34d399] hover:bg-[#34d399]/22 hover:border-[#34d399]";
+        : "border-[#34d399] bg-[#34d399] text-[#050a0f] font-semibold hover:bg-[#6ee7b7]";
 
   const sizing = size === "md" ? "px-3.5 py-2 text-xs" : "px-2.5 py-1.5 text-xs";
 

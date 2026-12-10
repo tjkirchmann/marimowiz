@@ -32,6 +32,13 @@ const MODE_LABELS: Record<LessonRecord["mode"], { label: string; color: string }
   },
 };
 
+const FORMULA_PREVIEWS: Record<string, string> = {
+  "postgres-rls-mvcc": "xmin <= txid < xmax  &&  auth.uid() = author_id",
+  "attention-sqrt-dk": "softmax(Q · Kᵀ / √d_k) · V",
+  "gimbal-lock-quaternions": "q(θ) = cos(θ/2) + û · sin(θ/2)",
+  "pid-controllers": "u(t) = Kp·e + Ki∫e dt + Kd·de/dt",
+};
+
 export function LessonCard({
   lesson,
   isLiked = false,
@@ -44,6 +51,9 @@ export function LessonCard({
   const modeStyle = MODE_LABELS[lesson.mode] ?? MODE_LABELS.slides;
   const prompt = buildPullLessonPrompt(lesson.slug);
   const shareUrl = buildShareToXUrl({ title: lesson.title, slug: lesson.slug });
+  const formulaPreview =
+    FORMULA_PREVIEWS[lesson.slug] ??
+    `marimo run ${lesson.slug}.py --mode ${lesson.mode}`;
 
   return (
     <article className="group flex flex-col justify-between rounded-xl border border-[#1e2d3b] bg-[#111a23] p-4 transition-colors hover:border-[#2dd4bf]/45">
@@ -84,6 +94,11 @@ export function LessonCard({
             </Link>
           </div>
         </div>
+
+        {/* Monospace formula / concept preview strip */}
+        <pre className="mb-2.5 overflow-x-auto rounded-md border border-[#1e2d3b] bg-[#050a0f] px-2.5 py-1.5 font-mono text-[11px] text-[#34d399]">
+          {formulaPreview}
+        </pre>
 
         {/* Title & 2-line description */}
         <Link href={`/lesson/${lesson.slug}`} className="block">

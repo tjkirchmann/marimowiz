@@ -61,16 +61,14 @@ export function TopNavBar({ profile, supabaseEnabled }: TopNavBarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 h-14 w-full border-b border-[#1e2d3b] bg-[#0b1117]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-2 px-3 sm:px-5">
+    <header className="sticky top-0 z-40 h-14 w-full">
+      <div className="mx-auto flex h-full max-w-[960px] items-center justify-between gap-2 border-x border-b border-[#1e2d3b] bg-[#0b1117]/94 px-4 backdrop-blur-md sm:px-8">
         {/* Left: Pixel Frog Wizard + MarimoWiz Wordmark */}
         <Link
           href="/"
           className="group flex items-center gap-2.5 text-[#edf4f7] transition-opacity hover:opacity-95"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#1e2d3b] bg-[#111a23] transition-colors group-hover:border-[#34d399]/60">
-            <FrogWizardIcon size={28} />
-          </div>
+          <FrogWizardIcon size={32} />
           <span className="font-mono text-sm font-semibold tracking-tight sm:text-base">
             Marimo<span className="text-[#34d399]">Wiz</span>
           </span>

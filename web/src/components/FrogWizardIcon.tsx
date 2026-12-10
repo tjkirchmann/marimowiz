@@ -23,15 +23,19 @@ export function FrogWizardIcon({
 
   if (!useFallbackSvg) {
     return (
-      <img
-        src="/assets/frog-wizard.png"
-        alt={alt}
-        width={size}
-        height={size}
-        onError={() => setUseFallbackSvg(true)}
-        className={`pixelated select-none shrink-0 object-contain ${className}`}
+      <span
+        className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#050a0f] ring-1 ring-[#34d399]/35 shadow-[0_0_16px_rgba(52,211,153,0.16)] ${className}`}
         style={{ width: size, height: size }}
-      />
+      >
+        <img
+          src="/assets/frog-wizard.png"
+          alt={alt}
+          width={size}
+          height={size}
+          onError={() => setUseFallbackSvg(true)}
+          className="pixelated h-full w-full scale-[1.24] select-none object-cover"
+        />
+      </span>
     );
   }
 

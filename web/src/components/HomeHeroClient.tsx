@@ -83,54 +83,51 @@ export function HomeHeroClient({ repoSlug }: HomeHeroClientProps) {
   return (
     <div className="space-y-10 pb-6">
       {/* 1. Focal Hero: Pixel Frog Wizard + "What do you want to learn?" */}
-      <section className="rounded-2xl border border-[#1e2d3b] bg-[#111a23]/85 p-5 sm:p-8">
-        <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#2dd4bf]/30 bg-[#0b1117] shadow-[0_0_32px_rgba(52,211,153,0.12)]">
-            <FrogWizardIcon size={68} />
+      <section className="rounded-xl border border-[#1e2d3b] bg-[#111a23]/88 p-5 sm:p-7">
+        <div className="flex flex-col gap-5">
+          <div className="flex items-center gap-4">
+            <FrogWizardIcon size={64} />
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold tracking-tight text-[#edf4f7] sm:text-4xl">
+                What do you want to learn?
+              </h1>
+              <p className="mt-1 text-sm text-[#869eb0]">
+                Socratic interactive lessons built by your coding agent · semantic <code className="font-mono text-[#34d399]">pgvector</code> search.
+              </p>
+            </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34d399]/35 bg-[#34d399]/10 px-3 py-0.5 font-mono text-[11px] text-[#34d399]">
-            <Sparkles className="h-3 w-3" />
-            Socratic MCP Studio · Pure Marimo Notebooks
-          </span>
-
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#edf4f7] sm:text-4xl">
-            What do you want to learn?
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-[#869eb0]">
-            Search community interactive Marimo lessons with <code className="font-mono text-[#34d399]">pgvector</code>, or copy a 1-click prompt to build a tailored Socratic lesson right inside Codex, Claude, or Antigravity.
-          </p>
-
-          {/* Sleek Dark Chat Text Box */}
-          <form onSubmit={handleSubmit} className="mt-5 w-full">
-            <div className="flex items-center gap-2 rounded-xl border border-[#1e2d3b] bg-[#0b1117] p-1.5 transition-colors focus-within:border-[#34d399]/70">
-              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#869eb0]" />
+          {/* Sleek Terminal-Styled Chat Text Box */}
+          <form onSubmit={handleSubmit} className="w-full">
+            <div className="flex items-center gap-2 rounded-lg border border-[#1e2d3b] bg-[#050a0f] p-1.5 transition-colors focus-within:border-[#2dd4bf]">
+              <span className="ml-2.5 select-none font-mono text-sm font-semibold text-[#34d399]">
+                &gt;_
+              </span>
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="e.g. How Postgres MVCC snapshots & RLS policies work..."
-                className="w-full bg-transparent px-1 py-2 text-sm text-[#edf4f7] placeholder:text-[#869eb0]/70 focus:outline-none"
+                placeholder="e.g. Why does Attention divide by sqrt(d_k)?"
+                className="w-full bg-transparent px-1 py-2 font-mono text-xs text-[#edf4f7] placeholder:text-[#869eb0]/70 focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={searching || !query.trim()}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#34d399]/50 bg-[#34d399]/18 px-3.5 py-2 font-mono text-xs font-semibold text-[#34d399] transition-colors hover:bg-[#34d399]/28 disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#34d399] px-4 py-2 font-mono text-xs font-semibold text-[#050a0f] transition-opacity hover:opacity-90 disabled:opacity-50"
               >
-                {searching ? "Searching..." : "Explore"}
-                <ArrowRight className="h-3.5 w-3.5" />
+                {searching ? "Searching..." : "Ask / Search ↵"}
               </button>
             </div>
           </form>
 
           {/* 3 Clickable Quick-Topic Chips */}
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {QUICK_CHIPS.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => runSearch(chip)}
-                className="rounded-full border border-[#1e2d3b] bg-[#0b1117]/90 px-3 py-1 font-mono text-[11px] text-[#869eb0] transition-colors hover:border-[#34d399]/55 hover:text-[#edf4f7]"
+                className="rounded-full border border-[#1e2d3b] bg-[#050a0f] px-3 py-1 font-mono text-[11px] text-[#869eb0] transition-colors hover:border-[#2dd4bf]/50 hover:text-[#edf4f7]"
               >
                 {chip}
               </button>
