@@ -21,12 +21,16 @@ export function isSupabaseConfigured(): boolean {
 }
 
 export function getSiteUrl(fallbackOrigin?: string): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) return configured.replace(/\/+$/, "");
+  const configured =
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured && !configured.includes("YOUR_PROD_DOMAIN")) {
+    return configured.replace(/\/+$/, "");
+  }
   if (fallbackOrigin) return fallbackOrigin.replace(/\/+$/, "");
   return "http://localhost:3000";
 }
 
 export function getRepoSlug(): string {
-  return process.env.NEXT_PUBLIC_REPO_SLUG?.trim() || "marimowiz/marimowiz";
+  return process.env.NEXT_PUBLIC_REPO_SLUG?.trim() || "tjkirchmann/marimowiz";
 }
