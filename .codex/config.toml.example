@@ -1,0 +1,17 @@
+# MarimoWiz MCP Server — Codex Desktop Configuration Example
+# Copy this section into ~/.codex/config.toml (or your project's .codex/config.toml)
+# and replace /ABS/PATH/TO/ with your local checkout (e.g. ~/.marimowiz/app).
+#
+# CRITICAL: tool_timeout_sec = 600 (10 min) keeps blocking `socratic_prompt` rounds
+# alive while the learner thinks, paired with 10-second MCP progress heartbeats.
+
+[mcp_servers.marimowiz]
+command = "node"
+args = ["/ABS/PATH/TO/mcp-server/dist/index.js"]
+startup_timeout_sec = 20
+tool_timeout_sec = 600
+
+# Optional environment overrides:
+# [mcp_servers.marimowiz.env]
+# MARIMOWIZ_HUB_URL = "https://marimowiz.vercel.app"
+# MARIMOWIZ_HOME = "/Users/you/.marimowiz"
