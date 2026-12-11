@@ -7,23 +7,23 @@ import { getSiteUrl, isSupabaseConfigured } from "@/lib/supabase/env";
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "MarimoWiz — Socratic Interactive Marimo Lessons",
+    default: "MarimoWiz — Learn Anything by Playing With It",
     template: "%s · MarimoWiz",
   },
   description:
-    "Interactive Marimo notebooks paired with blocking Socratic warm-ups, deterministic ElevenLabs voiceover choreography, and verified primary sources.",
+    "Turn confusing AI text walls into short, playable interactive lessons built with your AI assistant.",
   openGraph: {
-    title: "MarimoWiz — Socratic Interactive Marimo Lessons",
+    title: "MarimoWiz — Learn Anything by Playing With It",
     description:
-      "Learn deeply with Socratic intuition checks, pure Marimo Python visuals, and scrubbable voiceover lessons.",
+      "Two quick warm-up questions, playable interactive slides, calm guided narration, and real sources.",
     type: "website",
     siteName: "MarimoWiz",
   },
   twitter: {
     card: "summary_large_image",
-    title: "MarimoWiz — Socratic Interactive Marimo Lessons",
+    title: "MarimoWiz — Learn Anything by Playing With It",
     description:
-      "Interactive Marimo notebooks with Socratic warm-ups, scrubbable voiceover, and primary sources.",
+      "Turn long AI answers into short, playable interactive lessons you actually remember.",
   },
 };
 

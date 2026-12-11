@@ -33,6 +33,7 @@ const MODE_LABELS: Record<LessonRecord["mode"], { label: string; color: string }
 };
 
 const FORMULA_PREVIEWS: Record<string, string> = {
+  "meet-marimowiz": "2 quick questions  ->  playable slides  ->  free replay",
   "postgres-rls-mvcc": "xmin <= txid < xmax  &&  auth.uid() = author_id",
   "attention-sqrt-dk": "softmax(Q · Kᵀ / √d_k) · V",
   "gimbal-lock-quaternions": "q(θ) = cos(θ/2) + û · sin(θ/2)",

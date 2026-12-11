@@ -1,5 +1,88 @@
 [
   {
+    "slug": "meet-marimowiz",
+    "title": "Meet MarimoWiz: Learn Anything by Playing With It",
+    "description": "A short, jargon-free interactive slideshow showing why long AI answers fade fast, how quick warm-up questions adapt every lesson to you, and how to install MarimoWiz right inside your AI assistant.",
+    "mode": "slides",
+    "tags": ["getting-started", "tutorial", "socratic", "interactive", "marimowiz"],
+    "likes_count": 56,
+    "saves_count": 28,
+    "deck_json": {
+      "version": 1,
+      "title": "Meet MarimoWiz: Learn Anything by Playing With It",
+      "mode": "slides",
+      "duration_ms": 48000,
+      "cues": [
+        { "at_ms": 0, "type": "slide", "target": "0" },
+        { "at_ms": 4200, "type": "set_value", "target": "#words-slider", "value": 1300 },
+        { "at_ms": 8200, "type": "slide", "target": "1" },
+        { "at_ms": 17000, "type": "slide", "target": "2" },
+        { "at_ms": 21500, "type": "set_value", "target": "#demo-slider", "value": 82 },
+        { "at_ms": 26500, "type": "slide", "target": "3" },
+        { "at_ms": 34500, "type": "slide", "target": "4" },
+        { "at_ms": 42500, "type": "slide", "target": "5" }
+      ],
+      "captions": [
+        { "start_ms": 0, "end_ms": 4100, "text": "Ask an AI to explain something tricky and it hands you a wall of text." },
+        { "start_ms": 4200, "end_ms": 8100, "text": "Drag the length up—by tomorrow, most passive reading fades away." },
+        { "start_ms": 8200, "end_ms": 12600, "text": "MarimoWiz flips that script with two quick warm-up questions first." },
+        { "start_ms": 12700, "end_ms": 16900, "text": "Answer what you feel like, or trash any question you want to skip." },
+        { "start_ms": 17000, "end_ms": 21400, "text": "Next, your assistant builds playable slides right beside your chat." },
+        { "start_ms": 21500, "end_ms": 26400, "text": "Watch the slider move—every picture reacts live as a calm voice guides you." },
+        { "start_ms": 26500, "end_ms": 30500, "text": "Your warm-up answers stay private on your laptop and are never uploaded." },
+        { "start_ms": 30600, "end_ms": 34400, "text": "Nothing shares until you click Confirm—and shared lessons replay for free." },
+        { "start_ms": 34500, "end_ms": 38600, "text": "Ready to try it? Paste the one-click prompt into your AI assistant." },
+        { "start_ms": 38700, "end_ms": 42400, "text": "It installs MarimoWiz in your chat thread and runs this tutorial with you." },
+        { "start_ms": 42500, "end_ms": 48000, "text": "For the learning-by-doing research behind this, see the sources on this slide." }
+      ],
+      "socratic_questions": [
+        {
+          "id": "mw-q1",
+          "round": 1,
+          "prompt": "When you ask an AI to explain something tricky, what usually happens?",
+          "kind": "choice",
+          "options": [
+            "I skim a huge wall of text and forget it tomorrow",
+            "I wish I could poke a live picture or slider to see how it works",
+            "It skips straight into jargon I did not ask for"
+          ],
+          "hint": "Pick whichever feels most familiar—or skip this question anytime."
+        },
+        {
+          "id": "mw-q2",
+          "round": 1,
+          "prompt": "How would you like to try MarimoWiz first?",
+          "kind": "choice",
+          "options": [
+            "Click through the 60-second interactive slideshow right here",
+            "Give me the 1-paste prompt to install it inside my AI assistant"
+          ],
+          "hint": "Either way, you can jump to any slide in one click."
+        }
+      ],
+      "primary_sources": [
+        {
+          "title": "Active learning increases student performance in science, engineering, and mathematics",
+          "author_or_org": "Freeman et al. (2014), PNAS",
+          "url": "https://www.pnas.org/doi/10.1073/pnas.1319030111",
+          "note": "Meta-analysis of 225 studies showing hands-on active learning cuts failure rates and boosts retention."
+        },
+        {
+          "title": "Marimo Reactive Notebooks & Interactive Slides",
+          "author_or_org": "Marimo Docs",
+          "url": "https://docs.marimo.io",
+          "note": "Every MarimoWiz lesson is saved as a clean, playable Marimo notebook."
+        },
+        {
+          "title": "The Thinker's Guide to the Art of Socratic Questioning",
+          "author_or_org": "Richard Paul & Linda Elder (2006)",
+          "url": "https://www.criticalthinking.org",
+          "note": "Why two well-chosen questions beat a lecture before introducing new concepts."
+        }
+      ]
+    }
+  },
+  {
     "slug": "postgres-rls-mvcc",
     "title": "How Postgres Row-Level Security & MVCC Actually Work",
     "description": "See why readers never block writers via xmin/xmax tuple snapshots, and how Postgres rewrites queries with RLS predicates and WITH CHECK guards.",

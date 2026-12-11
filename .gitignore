@@ -28,6 +28,7 @@ supabase/.temp/
 
 # Worktrees & local caches
 .worktrees/
+.vercel/
 .DS_Store
 *.log
 __pycache__/

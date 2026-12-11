@@ -3,7 +3,7 @@ set -euo pipefail
 
 MARIMOWIZ_HOME="${MARIMOWIZ_HOME:-$HOME/.marimowiz}"
 APP_DIR="${MARIMOWIZ_HOME}/app"
-REPO_URL="${MARIMOWIZ_REPO:-https://github.com/marimowiz/marimowiz.git}"
+REPO_URL="${MARIMOWIZ_REPO:-https://github.com/tjkirchmann/marimowiz.git}"
 HUB_URL="${MARIMOWIZ_HUB_URL:-https://marimowiz.vercel.app}"
 
 echo "==> Installing MarimoWiz into ${MARIMOWIZ_HOME}"

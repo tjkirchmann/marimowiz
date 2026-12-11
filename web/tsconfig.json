@@ -20,8 +20,7 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@marimowiz/player": ["../packages/player/src/index.ts"],
-      "react": ["./node_modules/@types/react"]
+      "@marimowiz/player": ["./src/vendor/player/index.ts"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
