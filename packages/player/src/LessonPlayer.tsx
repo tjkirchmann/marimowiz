@@ -26,7 +26,7 @@ const DEFAULT_THEME_VARS: Record<string, string> = {
   "--sm-muted": "#869eb0",
   "--sm-border": "#1e2d3b",
   "--sm-accent": "#34d399",
-  "--sm-gold": "#fbbf24",
+  "--sm-gold": "#a1a8b3",
   "--sm-font-sans":
     'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   "--sm-font-mono":
@@ -224,7 +224,7 @@ const PLAYER_SCOPED_CSS = `
 }
 .mw-player-cue-tick--slide {
   height: 14px;
-  background: var(--sm-gold, #fbbf24);
+  background: var(--sm-gold, #a1a8b3);
 }
 .mw-player-cue-tick--action {
   height: 10px;
@@ -331,7 +331,7 @@ const PLAYER_SCOPED_CSS = `
 }
 .mw-player-chip--gold {
   border-color: rgba(251, 191, 36, 0.45);
-  color: var(--sm-gold, #fbbf24);
+  color: var(--sm-gold, #a1a8b3);
 }
 .mw-player-cell {
   border: 1px solid var(--sm-border, #1e2d3b);

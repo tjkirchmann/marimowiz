@@ -5,8 +5,7 @@ import { fetchForYouLessons, fetchUserInteractions } from "@/lib/lessons-data";
 
 export const metadata: Metadata = {
   title: "For You",
-  description:
-    "Discover community interactive Marimo lessons ranked by semantic pgvector search, verified educators, and your interests.",
+  description: "Explore community interactive lessons on MarimoWiz.",
 };
 
 export const dynamic = "force-dynamic";

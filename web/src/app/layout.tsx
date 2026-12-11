@@ -7,21 +7,21 @@ import { getSiteUrl, isSupabaseConfigured } from "@/lib/supabase/env";
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "MarimoWiz — Learn Anything by Playing With It",
-    template: "%s · MarimoWiz",
+    default: "MarimoWiz | Learn by Playing",
+    template: "%s | MarimoWiz",
   },
   description:
-    "Turn confusing AI text walls into short, playable interactive lessons built with your AI assistant.",
+    "Turn long AI answers into short, playable interactive lessons built with your assistant, and share what clicked.",
   openGraph: {
-    title: "MarimoWiz — Learn Anything by Playing With It",
+    title: "MarimoWiz | Learn by Playing",
     description:
-      "Two quick warm-up questions, playable interactive slides, calm guided narration, and real sources.",
+      "Short interactive lessons with guided visuals, calm narration, and real sources.",
     type: "website",
     siteName: "MarimoWiz",
   },
   twitter: {
     card: "summary_large_image",
-    title: "MarimoWiz — Learn Anything by Playing With It",
+    title: "MarimoWiz | Learn by Playing",
     description:
       "Turn long AI answers into short, playable interactive lessons you actually remember.",
   },

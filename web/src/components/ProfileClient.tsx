@@ -73,18 +73,18 @@ export function ProfileClient({
         <button
           type="button"
           onClick={handleGitHubSignIn}
-          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#34d399]/50 bg-[#34d399]/18 px-4 py-2.5 font-mono text-xs font-semibold text-[#34d399] transition-colors hover:bg-[#34d399]/28"
+          className="mt-5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-[4px] bg-[#fafafa] px-4 font-sans text-xs font-medium text-[#0c0e11] transition-colors hover:bg-[#e2e2e6]"
         >
           <Github className="h-4 w-4" />
           Sign in with GitHub
         </button>
 
         {!supabaseEnabled && (
-          <p className="mt-3 font-mono text-[11px] text-[#fbbf24]">
-            Running in local showcase mode — add Supabase keys in web/.env.local to activate GitHub OAuth.
+          <p className="mt-3 text-xs text-[#8f96a3]">
+            Running in local preview mode. Add Supabase keys to enable GitHub sign-in.
           </p>
         )}
-        {notice && <p className="mt-3 text-xs text-[#fde68a]">{notice}</p>}
+        {notice && <p className="mt-3 text-xs text-[#d0d7de]">{notice}</p>}
       </div>
     );
   }
@@ -112,21 +112,21 @@ export function ProfileClient({
 
           <div>
             <div className="flex items-center gap-1.5">
-              <h1 className="font-mono text-lg font-bold text-[#edf4f7]">
+              <h1 className="font-sans text-lg font-semibold text-[#fafafa]">
                 @{profile.username}
               </h1>
               {profile.is_verified && <VerifiedBadge className="h-4 w-4" />}
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center gap-3 font-mono text-xs text-[#869eb0]">
+            <div className="mt-2 flex flex-wrap items-center gap-3 font-sans text-xs text-[#8f96a3]">
               <span>
-                <strong className="text-[#edf4f7]">{uploads.length}</strong> Uploads
+                <strong className="font-mono text-[#fafafa]">{uploads.length}</strong> Uploads
               </span>
               <span>
-                <strong className="text-[#edf4f7]">{likesReceived}</strong> Likes Received
+                <strong className="font-mono text-[#fafafa]">{likesReceived}</strong> Likes Received
               </span>
               <span>
-                <strong className="text-[#edf4f7]">{savedLessons.length}</strong> Saved
+                <strong className="font-mono text-[#fafafa]">{savedLessons.length}</strong> Saved
               </span>
             </div>
           </div>
@@ -135,17 +135,17 @@ export function ProfileClient({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/device"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#34d399]/50 bg-[#34d399]/15 px-3.5 py-2 font-mono text-xs font-medium text-[#34d399] hover:bg-[#34d399]/25"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#fafafa] px-3 font-sans text-xs font-medium text-[#0c0e11] hover:bg-[#e2e2e6]"
           >
             <Terminal className="h-3.5 w-3.5" />
-            Connect Coding Agent
+            Connect Assistant
           </Link>
           {profile.is_admin && (
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#fbbf24]/50 bg-[#fbbf24]/15 px-3.5 py-2 font-mono text-xs font-medium text-[#fde68a] hover:bg-[#fbbf24]/25"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#2a303a] bg-[#0e1014] px-3 font-sans text-xs font-medium text-[#d0d7de] hover:border-[#3e4654] hover:text-[#fafafa]"
             >
-              <Shield className="h-3.5 w-3.5" />
+              <Shield className="h-3.5 w-3.5 text-[#34d399]" />
               Admin
             </Link>
           )}
@@ -174,10 +174,10 @@ export function ProfileClient({
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`relative inline-flex items-center gap-1.5 px-3 py-2 font-sans text-xs transition-colors ${
                 active
-                  ? "border-[#34d399]/50 bg-[#111a23] text-[#34d399]"
-                  : "border-transparent text-[#869eb0] hover:bg-[#111a23]/60 hover:text-[#edf4f7]"
+                  ? "font-medium text-[#fafafa] border-b-2 border-[#fafafa]"
+                  : "text-[#7d8590] hover:text-[#d0d7de]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />

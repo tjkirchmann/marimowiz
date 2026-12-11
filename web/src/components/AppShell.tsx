@@ -14,16 +14,14 @@ export function AppShell({ profile, supabaseEnabled, children }: AppShellProps) 
       <NocturnalPondCanvas />
       <div className="relative z-10 flex min-h-screen flex-col">
         <TopNavBar profile={profile} supabaseEnabled={supabaseEnabled} />
-        <main className="mx-auto flex w-full max-w-[960px] flex-1 flex-col border-x border-[#1e2d3b] bg-[#0b1117]/88 px-4 py-6 backdrop-blur-md sm:px-8 sm:py-8">
+        <main className="mx-auto flex w-full max-w-[960px] flex-1 flex-col border-x border-[#232830] bg-[#0c0e11]/90 px-5 py-7 backdrop-blur-md sm:px-8 sm:py-8">
           {children}
         </main>
-        <footer className="mx-auto w-full max-w-[960px] border-x border-t border-[#1e2d3b] bg-[#0b1117]/88 px-4 py-4 text-xs text-[#869eb0] backdrop-blur-md sm:px-8">
+        <footer className="mx-auto w-full max-w-[960px] border-x border-t border-[#232830] bg-[#0c0e11]/90 px-5 py-4 text-xs text-[#7d8590] backdrop-blur-md sm:px-8">
           <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-            <span className="font-mono text-[11px]">
-              MarimoWiz · Playable lessons built with your AI assistant
-            </span>
-            <span className="font-mono text-[11px] text-[#34d399]/80">
-              Private by default · Free to replay
+            <span className="font-sans text-xs text-[#a1a8b3]">MarimoWiz</span>
+            <span className="font-sans text-xs text-[#7d8590]">
+              Learn by playing. Share what finally made it click.
             </span>
           </div>
         </footer>

@@ -89,7 +89,7 @@ export function AdminClient({ initialUsers, initialLessons }: AdminClientProps) 
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Shield className="h-5 w-5 text-[#fbbf24]" />
+          <Shield className="h-5 w-5 text-[#34d399]" />
           <div>
             <h1 className="text-xl font-bold text-[#edf4f7]">Admin Console</h1>
             <p className="text-xs text-[#869eb0]">
@@ -179,7 +179,7 @@ export function AdminClient({ initialUsers, initialLessons }: AdminClientProps) 
                   </td>
                   <td className="px-4 py-3 font-mono text-[11px] text-[#869eb0]">
                     {u.is_admin ? (
-                      <span className="text-[#fbbf24]">Admin</span>
+                      <span className="text-[#34d399]">Admin</span>
                     ) : (
                       "Member"
                     )}

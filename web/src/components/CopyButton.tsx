@@ -15,7 +15,7 @@ interface CopyButtonProps {
 export function CopyButton({
   text,
   label = "Copy Agent Prompt",
-  copiedLabel = "Copied!",
+  copiedLabel = "Copied",
   variant = "primary",
   size = "sm",
   className = "",
@@ -41,20 +41,19 @@ export function CopyButton({
     setTimeout(() => setCopied(false), 1800);
   };
 
+  // Calm OpenCode-style monochrome buttons (zero yellow)
   const styles =
-    variant === "gold"
-      ? "border-[#fbbf24] bg-[#fbbf24] text-[#050a0f] font-semibold hover:bg-[#fcd34d]"
-      : variant === "ghost"
-        ? "border-[#1e2d3b] bg-[#0b1117] text-[#edf4f7] hover:border-[#34d399]/60 hover:bg-[#14202b]"
-        : "border-[#34d399] bg-[#34d399] text-[#050a0f] font-semibold hover:bg-[#6ee7b7]";
+    variant === "ghost"
+      ? "border-[#2a303a] bg-[#14171c] text-[#d0d7de] hover:border-[#3e4654] hover:bg-[#1c2028] hover:text-[#fafafa]"
+      : "border-[#fafafa] bg-[#fafafa] text-[#0c0e11] hover:border-[#e2e2e6] hover:bg-[#e2e2e6]";
 
-  const sizing = size === "md" ? "px-3.5 py-2 text-xs" : "px-2.5 py-1.5 text-xs";
+  const sizing = size === "md" ? "h-9 px-3.5 text-xs" : "h-8 px-3 text-xs";
 
   return (
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-md border font-mono font-medium transition-colors ${styles} ${sizing} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-[4px] border font-sans font-medium transition-colors ${styles} ${sizing} ${className}`}
     >
       {copied ? (
         <>

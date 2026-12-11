@@ -109,15 +109,12 @@ export function LessonDetailClient({
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="rounded border border-[#6366f1]/40 bg-[#6366f1]/15 px-2 py-0.5 font-mono text-[10px] uppercase text-[#a5b4fc]">
-              {lesson.mode}
-            </span>
-            <div className="flex items-center gap-1.5 font-mono text-xs text-[#869eb0]">
+            <div className="flex items-center gap-1.5 font-sans text-xs text-[#8f96a3]">
               {lesson.author?.avatar_url && (
                 <img
                   src={lesson.author.avatar_url}
                   alt={lesson.author.username}
-                  className="h-5 w-5 rounded-full border border-[#1e2d3b] object-cover"
+                  className="h-5 w-5 rounded-full border border-[#232830] object-cover"
                 />
               )}
               <span>@{lesson.author?.username ?? "marimowiz"}</span>
@@ -153,9 +150,9 @@ export function LessonDetailClient({
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#fbbf24]/45 bg-[#fbbf24]/12 px-3 py-2 font-mono text-xs font-medium text-[#fde68a] hover:bg-[#fbbf24]/22"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#2a303a] bg-[#0e1014] px-3 font-sans text-xs font-medium text-[#d0d7de] hover:border-[#3e4654] hover:text-[#fafafa]"
           >
-            <HelpCircle className="h-3.5 w-3.5" />
+            <HelpCircle className="h-3.5 w-3.5 text-[#8f96a3]" />
             Warm-up Questions ({questions.length})
           </button>
 
@@ -186,10 +183,10 @@ export function LessonDetailClient({
           <button
             type="button"
             onClick={handleToggleSave}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-2 font-mono text-xs transition-colors ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-[4px] border px-3 font-mono text-xs transition-colors ${
               saved
-                ? "border-[#fbbf24]/50 bg-[#fbbf24]/15 text-[#fde68a]"
-                : "border-[#1e2d3b] bg-[#0b1117] text-[#869eb0] hover:text-[#edf4f7]"
+                ? "border-[#34d399]/50 bg-[#142922] text-[#a7f3d0]"
+                : "border-[#2a303a] bg-[#0e1014] text-[#8f96a3] hover:text-[#fafafa]"
             }`}
           >
             <Bookmark className={`h-3.5 w-3.5 ${saved ? "fill-current" : ""}`} />
@@ -263,12 +260,12 @@ export function LessonDetailClient({
           >
             <div className="flex items-center justify-between border-b border-[#1e2d3b] bg-[#111a23] px-4 py-3">
               <div>
-                <h2 className="font-mono text-sm font-semibold text-[#edf4f7]">
-                  Socratic Warm-up ({questions.length})
+                <h2 className="font-sans text-sm font-semibold text-[#fafafa]">
+                  Warm-up Questions ({questions.length})
                 </h2>
-                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[#34d399]">
-                  <ShieldCheck className="h-3 w-3" />
-                  Client-only practice — your answers never leave this browser
+                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[#8f96a3]">
+                  <ShieldCheck className="h-3 w-3 text-[#34d399]" />
+                  Practice only. Your answers never leave this browser.
                 </p>
               </div>
               <button
@@ -373,13 +370,13 @@ export function LessonDetailClient({
                               [q.id]: !prev[q.id],
                             }))
                           }
-                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[#fbbf24] hover:underline"
+                          className="inline-flex items-center gap-1 font-sans text-xs text-[#a1a8b3] hover:text-[#fafafa]"
                         >
                           <Lightbulb className="h-3 w-3" />
                           {revealedHints[q.id] ? "Hide hint" : "Show hint"}
                         </button>
                         {revealedHints[q.id] && (
-                          <p className="mt-1.5 rounded-md border border-[#fbbf24]/30 bg-[#fbbf24]/10 p-2 text-xs text-[#fde68a]">
+                          <p className="mt-1.5 rounded border border-[#2a303a] bg-[#0e1014] p-2 text-xs text-[#d0d7de]">
                             {q.hint}
                           </p>
                         )}

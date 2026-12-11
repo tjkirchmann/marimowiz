@@ -149,7 +149,7 @@ export function DeviceApproveClient({
           )}
 
           {!supabaseEnabled && (
-            <p className="text-center font-mono text-[11px] text-[#fbbf24]">
+            <p className="text-center font-sans text-xs text-[#8f96a3]">
               Add Supabase keys in web/.env.local to activate device login.
             </p>
           )}
